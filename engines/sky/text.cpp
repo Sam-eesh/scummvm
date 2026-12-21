@@ -250,9 +250,16 @@ DisplayedText Text::displayText(uint32 textNum, uint8 *dest, Graphics::TextAlign
 	return displayText(_textBuffer, sizeof(_textBuffer), dest, align, pixelWidth, color);
 }
 
-// TODO: Don't use caller-supplied buffer for editing operations
-DisplayedText Text::displayText(char *textPtr, uint32 bufLen, uint8 *dest, Graphics::TextAlign align, uint16 pixelWidth, uint8 color) {
-	//Render text pointed to by *textPtr in buffer *dest
+DisplayedText Text::displayText(const char *srcTextPtr, uint32 bufLen, uint8 *dest, Graphics::TextAlign align, uint16 pixelWidth, uint8 color) {
+	//Render text pointed to by *srcTextPtr in buffer *dest
+	char localBuf[1024];
+	char *textPtr = localBuf;
+	if (srcTextPtr == _textBuffer) {
+		textPtr = _textBuffer;
+	} else {
+		Common::strlcpy(localBuf, srcTextPtr, sizeof(localBuf));
+		bufLen = sizeof(localBuf);
+	}
 	uint32 centerTable[10];
 	uint16 lineWidth = 0;
 
